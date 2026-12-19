@@ -1,12 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Todo } from './interface/todo.interface';
 import { CreateTodoDto, UpdateTodoDto } from './dto';
-import { throwError } from 'rxjs';
+import { Todo } from './interface/todo.interface';
 import { todoData } from './interface/todoData';
 
 @Injectable()
 export class TodoService {
-  todoList: Todo[] = todoData
+  todoList: Todo[] = todoData;
 
   getTodoList() {
     return this.todoList;
@@ -24,8 +23,8 @@ export class TodoService {
   }
 
   updateTodo(data: UpdateTodoDto, id: number) {
-    const index = this.todoList.findIndex((i) => i.id == id);
-    if (index === -1)  throw new NotFoundException('Todo not found');
+    const index = this.todoList.findIndex((i) => i.id === id);
+    if (index === -1) throw new NotFoundException('Todo not found');
     this.todoList[index] = {
       ...this.todoList[index],
       ...data,
@@ -34,12 +33,14 @@ export class TodoService {
     return this.todoList[index];
   }
 
+  deleteTodo(id: number) {
+    const index = this.todoList.findIndex((i) => i.id === id);
+    if (index === -1) throw new NotFoundException('todo not found');
+    const [deletedTodo] = this.todoList.splice(index, 1);
 
-  deleteTodo(id:number){
-    const index = this.todoList.findIndex(i => i.id === id);
-    if(index === -1) throw new NotFoundException("todo not found");
-    const deletedItem = this.todoList.splice(index ,1);
-    return deletedItem
-
+    return {
+      message: 'Todo deleted successfully',
+      data: deletedTodo,
+    };
   }
 }

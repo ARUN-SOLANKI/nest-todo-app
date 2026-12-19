@@ -18,7 +18,7 @@ export class CreateTodoDto {
     @IsOptional()
     @MinLength(5)
     @MaxLength(100)
-    description!: string;
+    description?: string;
 
     @IsBoolean()
     @IsOptional()
