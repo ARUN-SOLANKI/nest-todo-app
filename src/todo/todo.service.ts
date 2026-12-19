@@ -1,14 +1,52 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateTodoDto, UpdateTodoDto } from './dto';
-import { Todo } from './interface/todo.interface';
+import { SORT, Todo } from './interface/todo.interface';
 import { todoData } from './interface/todoData';
 
 @Injectable()
 export class TodoService {
   todoList: Todo[] = todoData;
 
-  getTodoList() {
-    return this.todoList;
+  getTodoList(
+    page: number,
+    limit: number,
+    search: string,
+    isCompleted: boolean | undefined,
+    sort: string = "ASC",
+  ) {
+    const skip = (page - 1) * limit;
+    const filteredData = this.todoList
+      .filter((i) => i.title.toLowerCase().includes(search.toLowerCase()))
+      .filter((i) => {
+        if (isCompleted === undefined) return true;
+        return i.isCompleted === isCompleted;
+      });
+
+    const sortedData = [...filteredData].sort((a, b) => {
+      const dateA = new Date(a.createdAt).getTime();
+      const dateB = new Date(b.createdAt).getTime();
+    
+      return sort === SORT.DESC ? dateB - dateA : dateA - dateB;
+    });
+    const data = sortedData.slice(skip, skip + limit);
+
+    return {
+      message: 'Data fetched successfully 🚀',
+      data,
+      total: filteredData.length,
+      page,
+      limit,
+      totalPages: Math.ceil(filteredData.length / limit),
+    };
+  }
+
+  getTodo(id: number) {
+    const todo = this.todoList.find((i) => i.id === id);
+    if (!todo) throw new NotFoundException('todo not found');
+    return {
+      message: 'todo Found',
+      data: todo,
+    };
   }
 
   createTodo(data: CreateTodoDto) {
