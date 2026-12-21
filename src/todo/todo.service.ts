@@ -12,7 +12,7 @@ export class TodoService {
     limit: number,
     search: string,
     isCompleted: boolean | undefined,
-    sort: string = "ASC",
+    sort: SORT = SORT.ASC,
   ) {
     const skip = (page - 1) * limit;
     const filteredData = this.todoList
@@ -23,8 +23,10 @@ export class TodoService {
       });
 
     const sortedData = [...filteredData].sort((a, b) => {
-      const dateA = new Date(a.createdAt).getTime();
-      const dateB = new Date(b.createdAt).getTime();
+      // const dateA = new Date(a.createdAt).getTime();
+      // const dateB = new Date(b.createdAt).getTime();
+      const dateA = b.id;
+      const dateB = a.id;
     
       return sort === SORT.DESC ? dateB - dateA : dateA - dateB;
     });
